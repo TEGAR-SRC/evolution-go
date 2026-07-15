@@ -561,6 +561,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${n.do
                           m.jsx("th", { className: "px-6 py-3", children: window.__tr("Nome da Instância") }),
                           m.jsx("th", { className: "px-6 py-3", children: window.__tr("Status") }),
                           m.jsx("th", { className: "px-6 py-3", children: window.__tr("Proprietário") }),
+                          m.jsx("th", { className: "px-6 py-3", children: window.__tr("Integrações") }),
+                          m.jsx("th", { className: "px-6 py-3", children: window.__tr("Configurações Avançadas") }),
                           m.jsx("th", { className: "px-6 py-3", children: window.__tr("Ações") })
                         ]
                       })
@@ -592,6 +594,62 @@ For more information, see https://radix-ui.com/primitives/docs/components/${n.do
                             m.jsx("td", {
                               className: "px-6 py-4 text-muted-foreground font-mono text-xs",
                               children: inst.owner || "-"
+                            }),
+                            m.jsx("td", {
+                              className: "px-6 py-4",
+                              children: m.jsxs("div", {
+                                className: "flex gap-2 flex-wrap",
+                                children: [
+                                  inst.webhook && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-blue-500/10 text-blue-500 px-1.5 py-0.5 text-[10px] font-semibold border border-blue-500/20",
+                                    children: "Webhook"
+                                  }),
+                                  inst.websocketEnable && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-purple-500/10 text-purple-500 px-1.5 py-0.5 text-[10px] font-semibold border border-purple-500/20",
+                                    children: "WebSocket"
+                                  }),
+                                  inst.rabbitmqEnable && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-orange-500/10 text-orange-500 px-1.5 py-0.5 text-[10px] font-semibold border border-orange-500/20",
+                                    children: "RabbitMQ"
+                                  }),
+                                  inst.natsEnable && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-teal-500/10 text-teal-500 px-1.5 py-0.5 text-[10px] font-semibold border border-teal-500/20",
+                                    children: "NATS"
+                                  }),
+                                  (!inst.webhook && !inst.websocketEnable && !inst.rabbitmqEnable && !inst.natsEnable) && m.jsx("span", {
+                                    className: "text-muted-foreground text-xs",
+                                    children: "-"
+                                  })
+                                ]
+                              })
+                            }),
+                            m.jsx("td", {
+                              className: "px-6 py-4",
+                              children: m.jsxs("div", {
+                                className: "flex gap-2 flex-wrap",
+                                children: [
+                                  inst.alwaysOnline && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-green-500/15 text-green-500 px-1.5 py-0.5 text-[10px] font-semibold",
+                                    children: window.__tr("Online")
+                                  }),
+                                  inst.rejectCall && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-red-500/15 text-red-500 px-1.5 py-0.5 text-[10px] font-semibold",
+                                    children: window.__tr("Reject")
+                                  }),
+                                  inst.readMessages && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-blue-500/15 text-blue-500 px-1.5 py-0.5 text-[10px] font-semibold",
+                                    children: window.__tr("Read")
+                                  }),
+                                  inst.ignoreGroups && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-gray-500/15 text-gray-500 px-1.5 py-0.5 text-[10px] font-semibold",
+                                    children: window.__tr("Ignore")
+                                  }),
+                                  (!inst.alwaysOnline && !inst.rejectCall && !inst.readMessages && !inst.ignoreGroups) && m.jsx("span", {
+                                    className: "text-muted-foreground text-xs",
+                                    children: "-"
+                                  })
+                                ]
+                              })
                             }),
                             m.jsx("td", {
                               className: "px-6 py-4",

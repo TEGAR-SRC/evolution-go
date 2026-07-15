@@ -1,7 +1,7 @@
 import json
 import re
 
-# Add new Dashboard translations to tools/create_translations.py dictionary
+# Add new Dashboard translations to dictionary
 new_dashboard_translations = {
     "Total de Instâncias": {
         "pt": "Total de Instâncias",
@@ -42,6 +42,41 @@ new_dashboard_translations = {
         "pt": "Aguarde...",
         "en": "Please wait...",
         "id": "Harap tunggu..."
+    },
+    "Integrações": {
+        "pt": "Integrações",
+        "en": "Integrations",
+        "id": "Integrasi"
+    },
+    "Integrações Ativas": {
+        "pt": "Integrações Ativas",
+        "en": "Active Integrations",
+        "id": "Integrasi Aktif"
+    },
+    "Configurações Avançadas": {
+        "pt": "Configurações Avançadas",
+        "en": "Advanced Settings",
+        "id": "Pengaturan Lanjutan"
+    },
+    "Online": {
+        "pt": "Online",
+        "en": "Online",
+        "id": "Online"
+    },
+    "Reject": {
+        "pt": "Reject",
+        "en": "Reject",
+        "id": "Tolak"
+    },
+    "Read": {
+        "pt": "Read",
+        "en": "Read",
+        "id": "Dibaca"
+    },
+    "Ignore": {
+        "pt": "Ignore",
+        "en": "Ignore",
+        "id": "Abaikan"
     }
 }
 
@@ -56,33 +91,46 @@ translations.update(new_dashboard_translations)
 with open("manager/translations.json", "w", encoding="utf-8") as f:
     json.dump(translations, f, ensure_ascii=False, indent=2)
 
-print("Translations dictionary updated with Dashboard translations!")
+print("Translations dictionary updated with rich Dashboard translations!")
 
 # Re-run HTML injection to include the updated translation JSON
-import subprocess
-print("Re-injecting updated translations in HTML...")
 with open("tools/inject_html.py", "r", encoding="utf-8") as f:
     inject_script = f.read()
 exec(inject_script, globals())
 
-# Now we will replace the placeholder function zz() in index-B7iM18f_.js with the rich Dashboard implementation
+# Now we will replace function zz() in index-B7iM18f_.js with the rich Dashboard implementation
 js_path = "manager/dist/assets/index-B7iM18f_.js"
 with open(js_path, "r", encoding="utf-8") as f:
     js_content = f.read()
 
-original_zz_pattern = 'function zz(){return m.jsxs("div",{className:"p-6",children:[m.jsx("h1",{className:"mb-4 text-2xl font-bold text-foreground",children:"Dashboard"}),m.jsx("p",{className:"text-muted-foreground",children:"Dashboard content will be implemented here..."})]})}'
+# Locate where function zz() is currently defined
+# We can search for the original placeholder or our previous implementation of zz().
+# To be robust, let's search for the start: 'function zz(){' or 'function zz() {'
+idx = js_content.find("function zz()")
+if idx == -1:
+    idx = js_content.find("function zz(){")
 
-# Verify that the original pattern is still exactly in the JS content
-if original_zz_pattern not in js_content:
-    print("Warning: Exact placeholder zz pattern not found. Trying flexible search...")
-    # Attempt a more flexible regex search
-    pattern = r'function\s+zz\s*\(\s*\)\s*\{\s*return\s+m\.jsxs\("div",\s*\{\s*className\s*:\s*"p-6"\s*,\s*children\s*:\s*\[\s*m\.jsx\("h1",\s*\{\s*className\s*:\s*"mb-4 text-2xl font-bold text-foreground"\s*,\s*children\s*:\s*"Dashboard"\s*\}\)\s*,\s*m\.jsx\("p",\s*\{\s*className\s*:\s*"text-muted-foreground"\s*,\s*children\s*:\s*"Dashboard content will be implemented here\.\.\."\s*\}\)\s*\]\s*\}\s*\)\s*\}'
-    match = re.search(pattern, js_content)
-    if match:
-        original_zz_pattern = match.group(0)
-        print("Flexible search succeeded. Found match.")
-    else:
-        raise Exception("Failed to locate placeholder zz component!")
+if idx == -1:
+    raise Exception("Failed to locate zz component in JS bundle!")
+
+# Find the end of the function by counting brackets {}
+bracket_count = 0
+start_idx = js_content.find("{", idx)
+end_idx = -1
+for i in range(start_idx, len(js_content)):
+    if js_content[i] == "{":
+        bracket_count += 1
+    elif js_content[i] == "}":
+        bracket_count -= 1
+        if bracket_count == 0:
+            end_idx = i + 1
+            break
+
+if end_idx == -1:
+    raise Exception("Failed to parse brackets for zz function!")
+
+original_zz_code = js_content[idx:end_idx]
+print(f"Located current zz function to replace (length {len(original_zz_code)})")
 
 rich_zz_implementation = """function zz() {
   const { instances, fetchInstances, isLoading } = _p();
@@ -243,6 +291,8 @@ rich_zz_implementation = """function zz() {
                           m.jsx("th", { className: "px-6 py-3", children: window.__tr("Nome da Instância") }),
                           m.jsx("th", { className: "px-6 py-3", children: window.__tr("Status") }),
                           m.jsx("th", { className: "px-6 py-3", children: window.__tr("Proprietário") }),
+                          m.jsx("th", { className: "px-6 py-3", children: window.__tr("Integrações") }),
+                          m.jsx("th", { className: "px-6 py-3", children: window.__tr("Configurações Avançadas") }),
                           m.jsx("th", { className: "px-6 py-3", children: window.__tr("Ações") })
                         ]
                       })
@@ -277,6 +327,62 @@ rich_zz_implementation = """function zz() {
                             }),
                             m.jsx("td", {
                               className: "px-6 py-4",
+                              children: m.jsxs("div", {
+                                className: "flex gap-2 flex-wrap",
+                                children: [
+                                  inst.webhook && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-blue-500/10 text-blue-500 px-1.5 py-0.5 text-[10px] font-semibold border border-blue-500/20",
+                                    children: "Webhook"
+                                  }),
+                                  inst.websocketEnable && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-purple-500/10 text-purple-500 px-1.5 py-0.5 text-[10px] font-semibold border border-purple-500/20",
+                                    children: "WebSocket"
+                                  }),
+                                  inst.rabbitmqEnable && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-orange-500/10 text-orange-500 px-1.5 py-0.5 text-[10px] font-semibold border border-orange-500/20",
+                                    children: "RabbitMQ"
+                                  }),
+                                  inst.natsEnable && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-teal-500/10 text-teal-500 px-1.5 py-0.5 text-[10px] font-semibold border border-teal-500/20",
+                                    children: "NATS"
+                                  }),
+                                  (!inst.webhook && !inst.websocketEnable && !inst.rabbitmqEnable && !inst.natsEnable) && m.jsx("span", {
+                                    className: "text-muted-foreground text-xs",
+                                    children: "-"
+                                  })
+                                ]
+                              })
+                            }),
+                            m.jsx("td", {
+                              className: "px-6 py-4",
+                              children: m.jsxs("div", {
+                                className: "flex gap-2 flex-wrap",
+                                children: [
+                                  inst.alwaysOnline && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-green-500/15 text-green-500 px-1.5 py-0.5 text-[10px] font-semibold",
+                                    children: window.__tr("Online")
+                                  }),
+                                  inst.rejectCall && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-red-500/15 text-red-500 px-1.5 py-0.5 text-[10px] font-semibold",
+                                    children: window.__tr("Reject")
+                                  }),
+                                  inst.readMessages && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-blue-500/15 text-blue-500 px-1.5 py-0.5 text-[10px] font-semibold",
+                                    children: window.__tr("Read")
+                                  }),
+                                  inst.ignoreGroups && m.jsx("span", {
+                                    className: "inline-flex items-center rounded bg-gray-500/15 text-gray-500 px-1.5 py-0.5 text-[10px] font-semibold",
+                                    children: window.__tr("Ignore")
+                                  }),
+                                  (!inst.alwaysOnline && !inst.rejectCall && !inst.readMessages && !inst.ignoreGroups) && m.jsx("span", {
+                                    className: "text-muted-foreground text-xs",
+                                    children: "-"
+                                  })
+                                ]
+                              })
+                            }),
+                            m.jsx("td", {
+                              className: "px-6 py-4",
                               children: m.jsx("button", {
                                 onClick: () => navigate(`/manager/instances/${inst.id}/settings`),
                                 className: "inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline",
@@ -296,9 +402,9 @@ rich_zz_implementation = """function zz() {
   });
 }"""
 
-js_content = js_content.replace(original_zz_pattern, rich_zz_implementation)
+js_content = js_content.replace(original_zz_code, rich_zz_implementation)
 
 with open(js_path, "w", encoding="utf-8") as f:
     f.write(js_content)
 
-print("Rich Dashboard fully implemented and integrated successfully inside JS bundle!")
+print("Rich Dashboard fully updated with more real-time API integrations and advanced settings columns!")
